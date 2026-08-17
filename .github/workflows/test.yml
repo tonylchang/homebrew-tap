@@ -1,0 +1,27 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: register tap from checkout
+        run: |
+          mkdir -p "$(brew --repository)/Library/Taps/tonylchang"
+          ln -s "$PWD" "$(brew --repository)/Library/Taps/tonylchang/homebrew-tap"
+      - run: brew style tonylchang/tap
+      - run: brew install --build-from-source tonylchang/tap/janus-mcp
+      - run: brew test tonylchang/tap/janus-mcp
